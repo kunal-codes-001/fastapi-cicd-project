@@ -1,31 +1,25 @@
+import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
-import pytest
 
 from database import Base
 from main import app, get_db
 
+
 @pytest.fixture(scope="function")
 def sample_data():
     print("Fixture is running")
-    return {
-        "title": "Learn Pytest",
-        "completed": False
-    }
+    return {"title": "Learn Pytest", "completed": False}
+
 
 test_engine = create_engine(
-    "sqlite://",
-    connect_args={"check_same_thread": False},
-    poolclass=StaticPool
+    "sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool
 )
 
-TestingSessionLocal = sessionmaker(
-    autocommit=False,
-    autoflush=False,
-    bind=test_engine
-)
+TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=test_engine)
+
 
 def override_get_db():
     db = TestingSessionLocal()
@@ -58,16 +52,11 @@ def test_home(client):
     response = client.get("/")
 
     assert response.status_code == 200
-    assert response.json() == {
-        "message": "Welcome to our Task Management API"
-    }
+    assert response.json() == {"message": "Welcome to our Task Management API"}
 
 
 def test_create_task(client, sample_data):
-    response = client.post(
-        "/tasks",
-        json=sample_data
-    )
+    response = client.post("/tasks", json=sample_data)
 
     assert response.status_code == 201
 
@@ -76,7 +65,6 @@ def test_create_task(client, sample_data):
     assert data["message"] == "Task created successfully"
     assert data["task"]["title"] == "Learn Pytest"
     assert data["task"]["completed"] is False
-
 
 
 def test_get_tasks(client, sample_data):
@@ -92,7 +80,6 @@ def test_get_tasks(client, sample_data):
 
     assert len(data) == 1
     assert data[0]["title"] == "Learn Pytest"
-
 
 
 def test_get_task_by_id(client, sample_data):
@@ -123,10 +110,7 @@ def test_update_task(client, sample_data):
     # Update the task
     response = client.put(
         f"/tasks/{task_id}",
-        json={
-            "title": "Learn FastAPI and Pytest",
-            "completed": True
-        }
+        json={"title": "Learn FastAPI and Pytest", "completed": True},
     )
 
     assert response.status_code == 200
@@ -136,6 +120,7 @@ def test_update_task(client, sample_data):
     assert data["message"] == "Task updated successfully"
     assert data["task"]["title"] == "Learn FastAPI and Pytest"
     assert data["task"]["completed"] is True
+
 
 def test_delete_task(client, sample_data):
     # Create a task first
@@ -154,6 +139,7 @@ def test_delete_task(client, sample_data):
     assert data["task"]["id"] == task_id
     assert data["task"]["title"] == "Learn Pytest"
 
+
 def test_get_non_existing_task(client):
     response = client.get("/tasks/999")
 
@@ -166,6 +152,7 @@ def test_delete_non_existing_task(client):
 
     assert response.status_code == 404
     assert response.json() == {"detail": "Task not found"}
+
 
 def test_sample_data(sample_data):
     assert sample_data["title"] == "Learn Pytest"
