@@ -1,0 +1,16 @@
+
+services:
+  fastapi:
+    build: .
+    container_name: fastapi-container
+    ports:
+      - "8000:8000"
+    volumes:
+      - fastapi-data:/app
+
+
+volumes:
+  fastapi-data:
+    external: true
+    name: fastapi-data
+

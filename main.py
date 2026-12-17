@@ -3,9 +3,10 @@ from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 import models
-from database import SessionLocal
+from database import Base, SessionLocal, engine
 
 app = FastAPI()
+Base.metadata.create_all(bind=engine)
 
 
 def get_db():
